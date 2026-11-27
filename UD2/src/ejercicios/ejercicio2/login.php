@@ -1,27 +1,53 @@
 <?php
-require_once "funciones.php";
+/*
+Utilizo una variable de sesión $nic con el nombre del usuario autenticado.
+*/
+//Si está logueado entonces redirijo a restringido.
+include_once("funciones.php");
+session_set_cookie_params(['httponly' => true, 'secure' => true]);
 session_start();
-
-if ($_SERVER["REQUEST_METHOD"] === 'GET') {
-    if (isset($_SESSION['logueado']) && $_SESSION['logueado'] === true) {
-        header('Location: restringido.php');
+if (isset($_SESSION['nic'])) {
+    header("Location:restringido.php");
+    exit;
+}
+$nic = $_COOKIE['remember_nic']??'';
+//Compruebo login
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $errores = [];
+    $nic = $_POST['nic'] ?? '';
+    $nic = trim($nic);
+    $pass = $_POST['pass'] ?? '';
+    
+    $recuerdame = $_POST['recuerdame']??false;
+    if(!$recuerdame){
+        setcookie("remember_nic",$nic, 1000);
+        unset($_COOKIE['remember_nic']);
     }
-} else if ($_SERVER["REQUEST_METHOD"] === 'POST') {
-    $nic = $_POST['nic'] ?? null;
-    $pass = $_POST['pass'] ?? null;
-    $recuerda = $_POST['recuerda'] ?? false;
 
-    if (!empty($nic) && !empty($pass)) {
+    if (empty($nic)) {
+        $errores[] = "El nic es obligatorio.";
+    }
+
+    if (empty($pass)) {
+        $errores[] = "La contraseña es obligatoria";
+    }
+
+
+
+    //Compruebo login
+    if (count($errores) == 0) {
         if (comprobar_usuario($nic, $pass)) {
-            $_SESSION['logueado'] = true;
-            $_SESSION["nic"] = $nic;
-            header('Location: restringido.php');
+            $_SESSION['nic'] = $nic;
+            if($recuerdame){
+                setcookie("remember_nic",$nic, time()+2592000);
+            }
+            header("Location:restringido.php");
+            exit;
         } else {
-            $falloLoggin = true;
+            $errores[] = "Usuario o contraseña incorrectos.";
         }
     }
 }
-
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -33,24 +59,28 @@ if ($_SERVER["REQUEST_METHOD"] === 'GET') {
 </head>
 
 <body>
-
-    <form action="" method="post">
-        <fieldset>
+    <fieldset>
+        <form action="" method="post">
             <label for="nic">Nombre de usuario (nic)</label><br>
-            <input type="text" name="nic"><br>
+            <input type="text" name="nic" value = "<?= $nic ?>"><br>
             <label for="pass">Contraseña</label><br>
             <input type="password" name="pass"><br>
+            <label for="recuerdame">Recuerdame</label>
+            <input type="checkbox" name="recuerdame" <?= isset($_COOKIE['remember_nic'])?'checked':'' ?>> <br>
             <button type="submit">Acceder</button>
-            <input type="checkbox" name="recuerda" id="recuerda">
-            <label for="recuerda">Recuérdame</label>
-        </fieldset>
-    </form>
+        </form>
+    </fieldset>
     <?php
-    if (isset($falloLoggin) && $falloLoggin) {
-        echo '<p> Usuario y contraseña incorrectos </p>';
+    if(isset($errores) && count($errores)>0){
+        echo "<div style='color:red;'><ul>";
+        foreach($errores as $error){
+            echo "<li>".$error."</li>";
+        }
+        echo "</ul></div>";
     }
     ?>
     <a href="registro.php">Registrar usuario</a>
+
 </body>
 
 </html>

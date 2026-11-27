@@ -1,8 +1,8 @@
 <?php
 // Definicion de constantes de la BD
-define('DB_DSN', 'mysql:host=db;dbname=e_332');
-define('DB_USER', 'usuarioBD');
-define('DB_PASS', 'abcd123.');
+define('DB_DSN', 'mysql:host=db;dbname=desarrollo');
+define('DB_USER', 'usuario');
+define('DB_PASS', 'abc1234');
 
 /**
  * Devuelve una conexion con la base de datos.

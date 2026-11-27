@@ -7,34 +7,33 @@
     <title>Registro</title>
 </head>
 <?php
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    //Comprobamos si nos llegan datos del cliente.
-    $nombre = $_POST['nombre'] ?: null;
-    $ap1 = $_POST['ape1'] ?: null;
-    $ap2 = $_POST['ape2'] ?: null;
-    $mail = $_POST['mail'] ?: null;
-    $nic = $_POST['nic'] ?: null;
-    $pass = $_POST['pass'] ?: null;
-    $pass2 = $_POST['pass2'] ?: null;
-    if (isset($nombre) && isset($ap1) && isset($mail) && isset($nic) && isset($pass) && isset($pass2)) {
-        include("funciones.php");
-        //Realizamos el alta
-        //Comprobamos que las contraseñas coincidan.
-        $msg = "No se ha podido registrar el usuario";
-        if ($pass != $pass2) {
-            $msg =  'Las contraseñas introducidas no coinciden.';
-        }
-    
-        //Comprobamos que el correo tiene un formato correcto.
-        if (($mail = filter_var($mail, FILTER_VALIDATE_EMAIL)) === false) {
-            $msg = 'Formato de email incorrecto';
-        }
+//Comprobamos si nos llegan datos del cliente.
+$nombre = $_POST['nombre'] ?? null;
+$ap1 = $_POST['ape1'] ?? null;
+$ap2 = $_POST['ape2'] ?? null;
+$mail = $_POST['mail'] ?? null;
+$nic = $_POST['nic'] ?? null;
+$pass = $_POST['pass'] ?? null;
+$pass2 = $_POST['pass2'] ?? null;
 
-        if (alta_usuario($nombre, $ap1, $ap2, $mail, $nic, $pass, $pass2)) {
-            echo '<h2 style="background-color:green;">Usuario registrado</h2>';
-        } else {
-            echo '<h2 style="color:white;background-color:red;">' . $msg . '</h2>';
-        }
+if (isset($nombre) && isset($ap1) && isset($mail) && isset($nic) && isset($pass) && isset($pass2)) {
+    include("funciones.php");
+    //Realizamos el alta
+    //Comprobamos que las contraseñas coincidan.
+    $msg = "No se ha podido registrar el usuario";
+    if ($pass != $pass2) {
+        $msg =  'Las contraseñas introducidas no coinciden.';
+    }
+
+    //Comprobamos que el correo tiene un formato correcto.
+    if (($mail = filter_var($mail, FILTER_VALIDATE_EMAIL)) === false) {
+        $msg = 'Formato de email incorrecto';
+    }
+
+    if (alta_usuario($nombre, $ap1, $ap2, $mail, $nic, $pass, $pass2)) {
+        echo '<h2 style="background-color:green;">Usuario registrado</h2>';
+    } else {
+        echo '<h2 style="color:white;background-color:red;">' . $msg . '</h2>';
     }
 }
 ?>
