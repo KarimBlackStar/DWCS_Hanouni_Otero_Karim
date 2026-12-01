@@ -8,6 +8,7 @@ if(!isset($_SESSION['nic'])){
     header("Location:login.php");
     exit;
 }
+include_once("sesion.php");
 
 
 ?>

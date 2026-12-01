@@ -6,11 +6,12 @@ Utilizo una variable de sesión $nic con el nombre del usuario autenticado.
 include_once("funciones.php");
 session_set_cookie_params(['httponly' => true, 'secure' => true]);
 session_start();
-if (isset($_SESSION['nic'])) {
+if(isset($_SESSION['nic'])){
     header("Location:restringido.php");
     exit;
 }
-$nic = $_COOKIE['remember_nic']??'';
+include_once("sesion.php");
+$nic = $_COOKIE['remember_nic'] ?? '';
 //Compruebo login
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $errores = [];
@@ -31,8 +32,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (empty($pass)) {
         $errores[] = "La contraseña es obligatoria";
     }
-
-
 
     //Compruebo login
     if (count($errores) == 0) {
@@ -57,8 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
 </head>
-
-<body>
+src/ejercicios/ejercicio2/login.php
     <fieldset>
         <form action="" method="post">
             <label for="nic">Nombre de usuario (nic)</label><br>
