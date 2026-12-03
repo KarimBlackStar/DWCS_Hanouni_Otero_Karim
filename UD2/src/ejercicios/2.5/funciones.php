@@ -57,7 +57,7 @@ function getProductosCarrito(int $id){
     return $lista;
 }
 
-function insertarCarrito()
+function insertarCarrito(): int
 {
     $sql = 'INSERT INTO `CARRITO` values ()';
     $db = getConnection();
