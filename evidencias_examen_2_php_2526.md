@@ -1,6 +1,6 @@
-# Ejercicio 1
+## Ejercicio 1
 
-## Proteccion contra inyeccion sql
+### Proteccion contra inyeccion sql
 
 - Lo primero es comprobar en la pagina web del ejercicio de meter una inyeccion como OR '1'='1' -- (deberia mostra todo)
 para posteriormente comprobarlo otra vez y comprobar que la pagina web esta protegida
@@ -42,3 +42,71 @@ try {
 - Comprobamos otra vez la inyeccion sql anterior(No deberia mostrar nada)
 
 - Y finalmente ponemos en el campo un nombre normal y deberia mostrarnos lo que pedimos
+
+
+## Ejercicio 3
+
+```php
+
+<?php
+include_once("tarea.php");
+
+define("TAREAS_COOKIE_KEY", "tareas");
+$sep_tareas = "|";
+$sep_campos = ";";
+
+if (!empty($_COOKIE[TAREAS_COOKIE_KEY])) { // "timestamp;desc|timestamp;desc|timestamp;desc"
+
+    // [ "timestamp;desc", "timestamp;desc", "timestamp;desc" ]
+    $tareas_texto = explode($sep_tareas, $_COOKIE[TAREAS_COOKIE_KEY]);
+
+    foreach ($tareas_texto as $item) {
+        // [
+        //   ["timestamp", "desc"],
+        //   ["timestamp", "desc"],
+        //   ["timestamp", "desc"],
+        // ]
+        $partes = explode($sep_campos, $item, 2);
+
+        if (count($partes) === 2) {
+            // [
+            //   {"timestamp", "desc"},
+            //   {"timestamp", "desc"},
+            //   {"timestamp", "desc"},
+            // ]
+            $tareas[] = new Tarea(DateTimeImmutable::createFromTimestamp($partes[0]), $partes[1]);
+        }
+    }
+}
+
+//Recuperar datos del formulario
+if (isset($_POST['fecha']) && isset($_POST['desc'])) {
+    //Creamos la nueva tarea
+    $tarea_nueva = new Tarea(new DateTimeImmutable($_POST['fecha']), $_POST['desc']);
+
+    // [
+    //   {"timestamp", "desc"},
+    //   {"timestamp", "desc"},
+    //   {"timestamp", "desc"},
+    // ]
+    $tareas[] = $tarea_nueva;
+
+    // [ "timestamp;desc", "timestamp;desc", "timestamp;desc" ]
+    $tareas_texto = [];
+    foreach ($tareas as $t) {
+        $tareas_texto[] = $t->getFecha()->getTimestamp() . $sep_campos . $t->getTexto();
+    }
+
+    // "timestamp;desc|timestamp;desc|timestamp;desc"
+    $valor_cookie = implode($sep_tareas, $tareas_texto);
+
+    setcookie(
+        name: TAREAS_COOKIE_KEY,
+        value: $valor_cookie,
+        expires_or_options: time() + (2 * 24 * 60 * 60)
+    );
+}
+
+?>
+
+```
