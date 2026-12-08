@@ -43,6 +43,76 @@ try {
 
 - Y finalmente ponemos en el campo un nombre normal y deberia mostrarnos lo que pedimos
 
+---
+
+## Ejercicio 2
+
+- Primero escribimos el `session_start()`
+
+- En el `index.php`
+  ```php
+    //Ya estoy logeado
+    if(isset($_SESSION['nic'])){
+
+        if(time() - $_SESSION["inicio_sesion"] >= 5){
+          //Version manual, mejor usar sesion_regenerate_id
+            session_unset();
+            session_destroy();
+            //Borrar la cookie de sesion para generar una nueva ID de sesion
+            setcookie(name:session_name(),
+                    value: "", 
+                    expires_or_options:time() - 3600,
+                    path:"/"
+                    );
+        } else{
+          header('Location: restringido.php');
+        exit;  
+        }
+    }
+
+  //El resto
+
+  if (isset($_POST['nic']) && isset($_POST['pass'])) {
+        include("funciones.php");
+        if (comprobar_usuario($_POST['nic'], $_POST['pass'])) {
+            //Esto tienes que modificarlo
+            //echo "Login correcto!";
+            //Guardamos en la sesion el nic en el que nos loggeamos
+            $_SESSION['nic'] = $_POST['nic'];
+            $_SESSION['inicio_sesion'] = time();
+            header('Location: restringido.php');
+            exit;//es un break
+        } else {
+            echo '<h2 style="color:white;background-color:red;">Usuario y contraseña incorrectos.</h2>';
+        }
+    }
+  ```
+- Y en `restringido.php`
+```php
+
+session_start();
+//No estoy loggeado
+if (!isset($_SESSION['nic'])) {
+    header('Location: index.php');
+    exit;
+}
+//Al caducarse la cookie me manda para el logging otra vez
+if (time() - $_SESSION["inicio_sesion"] >= 5) {
+    session_unset();
+    session_destroy();
+    setcookie(
+        name: session_name(),
+        value: "",
+        expires_or_options: time() - 3600,
+        path: "/"
+    );
+    header('Location: index.php');
+    exit;
+}
+
+```
+
+---
 
 ## Ejercicio 3
 
